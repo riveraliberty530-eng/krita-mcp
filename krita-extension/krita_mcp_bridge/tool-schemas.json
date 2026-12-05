@@ -1,0 +1,2511 @@
+[
+  {
+    "name": "status",
+    "description": "Read bridge version and the active Krita document, canvas, and layer state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "launch",
+    "description": "Launch only the locally installed Krita application. Does not wait for bridge readiness.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "capture",
+    "description": "Capture the active Krita dialog/popup or main window. Metadata reports logical dimensions/DPR; UI coordinates target that window.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_dialogs",
+    "description": "List Krita's visible dialogs/popups with stable widget IDs, including the active modal window.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "inspect_ui",
+    "description": "Inspect native Krita controls by widget ID: labels, values, enabled state, geometry, and bounded child tree. Password fields are redacted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "window_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12,
+          "default": 8
+        },
+        "max_nodes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1500,
+          "default": 500
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "set_ui_value",
+    "description": "Set a Krita field by widget ID: text, number, checkbox, combo option, tab/list index. Dispatched asynchronously; inspect_ui verifies the value.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "widget_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "maxLength": 10000,
+          "minimum": -1000000,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "widget_id",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "click_ui",
+    "description": "Click a visible enabled native Krita button by widget ID. For other controls use set_ui_value or coordinates. Verify with inspect_ui/capture.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "widget_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "widget_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "close_dialog",
+    "description": "Cancel a Krita dialog/popup by ID or the active modal. accept clicks a real enabled Accept/Yes button; it does not bypass validation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "window_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "cancel",
+            "accept"
+          ],
+          "default": "cancel"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "click",
+    "description": "Click window-relative coordinates inside Krita.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "button": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "middle"
+          ],
+          "default": "left"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "default": 1
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "drag",
+    "description": "Drag between two window-relative points inside Krita. Prefer image-space paint_path for drawing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from_x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "from_y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "to_x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "to_y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 5000,
+          "default": 250
+        }
+      },
+      "required": [
+        "from_x",
+        "from_y",
+        "to_x",
+        "to_y"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "press_key",
+    "description": "Send a key or Ctrl/Alt/Shift chord to Krita; Windows/Meta chords are blocked.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "type_text",
+    "description": "Enter Unicode text in the currently focused Krita field.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 10000
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "trigger_action",
+    "description": "Dispatch a named Krita action, including dialogs. Verify the resulting state with capture/status; use list_actions to discover identifiers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9_./-]+$"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_document",
+    "description": "Create a new Krita document. Default RGBA U8 sRGB; color_model/color_depth/profile select CMYK, grayscale, 16-bit or float documents.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "resolution": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2400,
+          "default": 300
+        },
+        "color_model": {
+          "type": "string",
+          "enum": [
+            "RGBA",
+            "CMYKA",
+            "GRAYA"
+          ],
+          "default": "RGBA"
+        },
+        "color_depth": {
+          "type": "string",
+          "enum": [
+            "U8",
+            "U16",
+            "F16",
+            "F32"
+          ],
+          "default": "U8"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "resize_document",
+    "description": "Resize the canvas, crop, or resample the image in document pixels. Save a KRA checkpoint before destructive changes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "canvas",
+            "crop",
+            "scale"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "resolution": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2400
+        },
+        "filter": {
+          "type": "string",
+          "enum": [
+            "Bicubic",
+            "Bilinear",
+            "NearestNeighbor"
+          ],
+          "default": "Bicubic"
+        }
+      },
+      "required": [
+        "operation",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "set_guides",
+    "description": "Set horizontal/vertical guide positions in document pixels, visibility, and locking. Omitted fields remain unchanged.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "horizontal": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "vertical": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "add_paint_layer",
+    "description": "Add and activate a named paint layer in the active document.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "add_svg_layer",
+    "description": "Rasterize SVG onto a new full-canvas paint layer. Use add_vector_layer for editable shapes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "svg": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 900000
+        }
+      },
+      "required": [
+        "name",
+        "svg"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "save_as",
+    "description": "Save the active document to an absolute .kra path. Existing paths require overwrite=true and user authorization.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "overwrite": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "export_as",
+    "description": "Export the active document to an absolute PNG/JPEG/PSD/TIFF/WebP/ORA path. PNG/JPEG are 8-bit renders; PSD/TIFF/ORA keep layers or depth through Krita's native exporters. Existing paths require overwrite=true and user authorization.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "overwrite": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "capabilities",
+    "description": "Read installed Krita API capabilities and bridge limits; unsupported capabilities are reported explicitly.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_documents",
+    "description": "List open Krita documents and stable session IDs. IDs guard document mutations.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "open_document",
+    "description": "Open an existing local image or Krita document and activate its view.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "activate_document",
+    "description": "Activate an already open document by the ID from list_documents.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "document_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "close_document",
+    "description": "Close an open document. Modified documents require explicit discard=true; prefer saving them first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "discard": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "document_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_layers",
+    "description": "Read the full layer/mask hierarchy with UUIDs and properties. A document_id guards the active document.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_layer",
+    "description": "Create and activate a layer/group/mask, optionally inside a parent and above a sibling UUID. filllayer takes fill_color (#RRGGBB) or pattern; filterlayer/filtermask take filter + filter_configuration (non-destructive adjustments); clonelayer takes source; masks attach to their parent layer. use_selection limits fill/filter layers to the active selection.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "paintlayer",
+            "grouplayer",
+            "vectorlayer",
+            "filllayer",
+            "filterlayer",
+            "clonelayer",
+            "transparencymask",
+            "filtermask",
+            "selectionmask"
+          ],
+          "default": "paintlayer"
+        },
+        "parent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "above": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "fill_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "filter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "filter_configuration": {
+          "type": "object",
+          "maxProperties": 100,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "use_selection": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "set_layer",
+    "description": "Set layer properties by UUID or unambiguous exact name. Opacity is 0..1. fill_color/pattern recolor a fill layer; filter/filter_configuration update a filter layer or filter mask without touching pixels.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blend_mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "alpha_locked": {
+          "type": "boolean"
+        },
+        "inherit_alpha": {
+          "type": "boolean"
+        },
+        "color_label": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "fill_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "filter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "filter_configuration": {
+          "type": "object",
+          "maxProperties": 100,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "duplicate_layer",
+    "description": "Duplicate a layer and activate the copy.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "move_layer",
+    "description": "Reparent/reorder a layer. parent='root' targets the document root; above selects a sibling.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "parent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "above": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "layer",
+        "parent"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "remove_layer",
+    "description": "Remove the selected layer or mask. Save a checkpoint before destructive edits.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "transform_layer",
+    "description": "Move, scale, or rotate a layer using document pixels and rotation in degrees. Destructive raster transform.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "origin_x": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "origin_y": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "filter": {
+          "type": "string",
+          "enum": [
+            "Bicubic",
+            "Bilinear",
+            "NearestNeighbor"
+          ],
+          "default": "Bicubic"
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_resources",
+    "description": "Search installed brush presets, patterns, or gradients. Results are paginated.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "preset",
+            "pattern",
+            "gradient"
+          ],
+          "default": "preset"
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_brush",
+    "description": "Read current brush preset, size, opacity, flow, colors, eraser, and pressure settings.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "set_brush",
+    "description": "Set a preset/pattern/gradient by returned ID or exact name and brush parameters. Colors use #RRGGBB; opacity/flow are 0..1.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "preset": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "gradient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "blend_mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "alpha_lock": {
+          "type": "boolean"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "flow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "eraser": {
+          "type": "boolean"
+        },
+        "foreground": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "pressure_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "paint_path",
+    "description": "Paint one native brush path in document pixels, independent of view zoom. M/L/Q/C/Z support smooth curves; pressure is uniform.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "stroke": {
+          "type": "string",
+          "enum": [
+            "None",
+            "ForegroundColor",
+            "BackgroundColor"
+          ],
+          "default": "ForegroundColor"
+        },
+        "fill": {
+          "type": "string",
+          "enum": [
+            "None",
+            "ForegroundColor",
+            "BackgroundColor",
+            "Pattern"
+          ],
+          "default": "None"
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "M",
+                  "L",
+                  "Q",
+                  "C",
+                  "Z"
+                ]
+              },
+              "x": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "cx": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "cy": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "c1x": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "c1y": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "c2x": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "c2y": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "op"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 2048
+        }
+      },
+      "required": [
+        "commands"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "paint_stroke",
+    "description": "Draw document-pixel points. uniform paints one native path independent of view (pressure=1 only); line_endpoints takes exactly two pressure endpoints. tablet sends continuous pressure/tilt events and requires all points inside the visible canvas and a pressure-sensitive preset.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "pressure": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 1
+              },
+              "tilt_x": {
+                "type": "number",
+                "minimum": -60,
+                "maximum": 60,
+                "default": 0
+              },
+              "tilt_y": {
+                "type": "number",
+                "minimum": -60,
+                "maximum": 60,
+                "default": 0
+              },
+              "rotation": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360,
+                "default": 0
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 2048
+        },
+        "smoothing": {
+          "type": "string",
+          "enum": [
+            "none",
+            "catmull_rom"
+          ],
+          "default": "catmull_rom"
+        },
+        "pressure_mode": {
+          "type": "string",
+          "enum": [
+            "uniform",
+            "line_endpoints",
+            "tablet"
+          ],
+          "default": "uniform"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 10000,
+          "default": 500
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "paint_shape",
+    "description": "Paint a native brush rectangle, ellipse, or polygon using document pixel coordinates and current brush/colors.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "rectangle",
+            "ellipse",
+            "polygon"
+          ]
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 2048
+        },
+        "stroke": {
+          "type": "string",
+          "enum": [
+            "None",
+            "ForegroundColor",
+            "BackgroundColor"
+          ],
+          "default": "ForegroundColor"
+        },
+        "fill": {
+          "type": "string",
+          "enum": [
+            "None",
+            "ForegroundColor",
+            "BackgroundColor",
+            "Pattern"
+          ],
+          "default": "None"
+        }
+      },
+      "required": [
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "set_selection",
+    "description": "Create/combine a rectangle, ellipse, polygon, whole-canvas, or empty selection in document pixels.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "rectangle",
+            "ellipse",
+            "polygon",
+            "all",
+            "none"
+          ]
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 2048
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "replace",
+            "add",
+            "subtract",
+            "intersect"
+          ],
+          "default": "replace"
+        },
+        "feather": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "default": 0
+        }
+      },
+      "required": [
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "modify_selection",
+    "description": "Invert, grow, shrink, feather, or clear the active document selection.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "invert",
+            "grow",
+            "shrink",
+            "feather",
+            "clear"
+          ]
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "default": 1
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_view",
+    "description": "Read canvas zoom, rotation, mirror, and center. Image-space painting is independent of these settings.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "set_view",
+    "description": "Set canvas zoom, rotation, mirror, center, or fit the document. View changes do not transform artwork.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 32
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "mirror": {
+          "type": "boolean"
+        },
+        "center_x": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "center_y": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "fit": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "canvas_preview",
+    "description": "Return a PNG of the actual canvas/layer, optionally cropped in document pixels. max_size limits the preview's longest edge.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "max_size": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 4096,
+          "default": 1600
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "sample_color",
+    "description": "Sample 1..64 document-pixel positions from the composited canvas or a selected layer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "y": {
+                "type": "integer",
+                "minimum": -1000000,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "import_image",
+    "description": "Import a local raster image as a new paint layer, optionally resizing and positioning it in document pixels.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "add_vector_layer",
+    "description": "Import SVG as editable native vector shapes in a new layer. SVG must be self-contained.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "svg": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 900000
+        },
+        "parent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "name",
+        "svg"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_shapes",
+    "description": "List editable shapes in a vector layer with IDs and geometry.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "set_shape",
+    "description": "Edit a native vector shape's position in document pixels, name, visibility, or style (fill/stroke #RRGGBB or 'none', stroke_width in document pixels). Style edits re-create the shape in place and return its new ID. Use transform_layer for scaling and rotation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "shape_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "x": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "fill": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|none)$"
+        },
+        "stroke": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{6}|none)$"
+        },
+        "stroke_width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "layer",
+        "shape_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_filters",
+    "description": "Search the available native filters and their default configuration properties.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 100
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "apply_filter",
+    "description": "Apply a native filter to a paint layer's rectangular region with scalar configuration. Active selections are rejected because this API does not respect selection masks. Save a checkpoint first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "filter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "configuration": {
+          "type": "object",
+          "maxProperties": 100,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        }
+      },
+      "required": [
+        "filter"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_actions",
+    "description": "Search named Krita actions, including enabled/checked state, for UI features beyond direct tools.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 100
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "select_by",
+    "description": "Build a selection from pixels: layer_alpha (layer opacity), color_range (all pixels near a color), or magic_wand (contiguous area from a seed point). Color comes from color (#RRGGBB) or the pixel at x/y; tolerance 0..255 per channel. sample='layer' reads one layer, 'image' the composite.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "layer_alpha",
+            "color_range",
+            "magic_wand"
+          ]
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "sample": {
+          "type": "string",
+          "enum": [
+            "layer",
+            "image"
+          ],
+          "default": "layer"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "tolerance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "default": 32
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255,
+          "default": 1
+        },
+        "soft": {
+          "type": "boolean",
+          "default": false
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "replace",
+            "add",
+            "subtract",
+            "intersect"
+          ],
+          "default": "replace"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": -200,
+          "maximum": 200,
+          "default": 0
+        },
+        "feather": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "default": 0
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "fill_selection",
+    "description": "Fill the active selection (or the whole layer when nothing is selected) on a paint layer with the foreground, background, a #RRGGBB color, or the current pattern; 'clear' erases it. Uses Krita's native undoable fill.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "foreground",
+            "background",
+            "color",
+            "pattern",
+            "clear"
+          ],
+          "default": "foreground"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "merge_layers",
+    "description": "merge_down merges a layer into the one below; flatten_layer flattens a group or layer with masks/effects into one paint layer; flatten_image merges everything. Destructive: save a KRA checkpoint first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "merge_down",
+            "flatten_layer",
+            "flatten_image"
+          ]
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "export_layers",
+    "description": "Export layers as separate PNG/TIFF files into an absolute folder, named by order and layer name. Defaults to every top-level layer; trim crops each to its own bounds. Existing files require overwrite=true and user authorization.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "png",
+            "tif"
+          ],
+          "default": "png"
+        },
+        "trim": {
+          "type": "boolean",
+          "default": false
+        },
+        "include_hidden": {
+          "type": "boolean",
+          "default": false
+        },
+        "overwrite": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "folder"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "undo",
+    "description": "Undo one native Krita undo command. Direct layer/pixel API operations are not all undoable; use saved checkpoints.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "redo",
+    "description": "Redo one native Krita undo command.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "batch",
+    "description": "Run up to 32 allowed commands sequentially; stop at first failure and report completed results. Not atomic; no rollback or automatic retries.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tool": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "arguments": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "tool"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "commands"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  }
+]

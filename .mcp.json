@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "krita-mcp": {
+      "command": "node",
+      "args": ["scripts/server.mjs"],
+      "env": {
+        "KRITA_MCP_IMAGE": "path"
+      }
+    }
+  }
+}

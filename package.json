@@ -1,0 +1,18 @@
+{
+  "name": "krita-mcp",
+  "version": "0.4.0",
+  "description": "Local MCP server that lets Grok and other agents draw in Krita.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "krita-mcp": "scripts/server.mjs"
+  },
+  "scripts": {
+    "start": "node scripts/server.mjs",
+    "self-test": "node scripts/server.mjs --self-test",
+    "smoke": "node scripts/smoke-test.mjs"
+  }
+}

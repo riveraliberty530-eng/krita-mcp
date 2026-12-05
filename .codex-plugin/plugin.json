@@ -1,0 +1,23 @@
+{
+  "name": "krita-mcp",
+  "version": "0.4.0",
+  "description": "Localhost MCP bridge that lets Grok draw in Krita with native brushes, layers, selections, and canvas checks.",
+  "license": "MIT",
+  "keywords": ["krita", "mcp", "drawing", "grok"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Krita MCP",
+    "shortDescription": "Draw in Krita from Grok.",
+    "longDescription": "Runs a local stdio MCP server and a Krita Python extension. Agents can inspect the canvas, paint with native brushes, edit layers, and export files. The bridge listens only on localhost and has no shell or arbitrary Python endpoint.",
+    "developerName": "krita-mcp",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": [
+      "Open Krita and continue the current illustration.",
+      "Inspect the Krita canvas and refine the drawing.",
+      "Recreate this reference layout in Krita."
+    ],
+    "brandColor": "#3DAEE9"
+  }
+}
