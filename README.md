@@ -1,5 +1,7 @@
 # Krita MCP
 
+https://github.com/riveraliberty530-eng/krita-mcp
+
 English: a local [Model Context Protocol](https://modelcontextprotocol.io) server that lets Grok, and any other MCP client, draw in [Krita](https://krita.org). The server speaks stdio JSON-RPC. A Python extension inside Krita accepts commands only from `127.0.0.1` and checks a random local token. There is no shell, no arbitrary Python endpoint, and no cloud credential in this repository.
 
 Krita MCP 是给 Grok 和其他 MCP 客户端用的本机绘画桥。Agent 可以查看画布、用 Krita 原生笔刷和图层作画、处理选区和对话框，并保存 KRA 或导出图片。控制引擎 0.4.0，桥接协议沿用已在 Krita 5.3 上验收过的工具面。
@@ -67,12 +69,18 @@ node .\scripts\server.mjs --self-test
 
 ## 仓库里有什么
 
+这个目录只放 Krita MCP。三个客户端配置描述的是同一个服务，因为 Grok、插件和 Cursor 各读各的文件。
+
 | 路径 | 作用 |
 | --- | --- |
 | `scripts/server.mjs` | MCP 服务，无第三方依赖 |
-| `scripts/tool-definitions.mjs` | 工具定义，并生成桥端校验规则 |
+| `scripts/launch-server.ps1` | Windows 启动器，负责找到 Node.js |
+| `scripts/install-krita-extension.ps1` | 只安装本扩展，不改其他 Krita 插件 |
 | `krita-extension/krita_mcp_bridge/` | 装进 Krita 的 Python 扩展 |
 | `skills/krita-mcp/` | 给 Grok 的绘画流程说明 |
+| `.grok/config.toml` | 在本仓库目录打开 Grok 时加载 |
+| `.mcp.json` | 插件清单和通用 MCP 客户端 |
+| `.cursor/mcp.json` | Cursor |
 | `examples/botanical-study.mjs` | 用原生笔刷画一张分层植物习作 |
 | `tests/` | 需要本机 Krita 的验收脚本 |
 

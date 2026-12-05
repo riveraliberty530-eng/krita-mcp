@@ -3,6 +3,8 @@
   "version": "0.4.0",
   "description": "Localhost MCP bridge that lets Grok draw in Krita with native brushes, layers, selections, and canvas checks.",
   "license": "MIT",
+  "homepage": "https://github.com/riveraliberty530-eng/krita-mcp",
+  "repository": "https://github.com/riveraliberty530-eng/krita-mcp",
   "keywords": ["krita", "mcp", "drawing", "grok"],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
