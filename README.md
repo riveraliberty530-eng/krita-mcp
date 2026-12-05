@@ -1,5 +1,9 @@
 # Krita MCP
 
+![Krita MCP 在 Krita 5.3.3 里绘制的画面](docs/screenshot.png)
+
+![同一次调用里继续画出的形状](docs/demo.gif)
+
 https://github.com/riveraliberty530-eng/krita-mcp
 
 English: a local [Model Context Protocol](https://modelcontextprotocol.io) server that lets Grok, and any other MCP client, draw in [Krita](https://krita.org). The server speaks stdio JSON-RPC. A Python extension inside Krita accepts commands only from `127.0.0.1` and checks a random local token. There is no shell, no arbitrary Python endpoint, and no cloud credential in this repository.

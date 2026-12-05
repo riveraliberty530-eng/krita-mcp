@@ -13,6 +13,7 @@
   "scripts": {
     "start": "node scripts/server.mjs",
     "self-test": "node scripts/server.mjs --self-test",
+    "test": "node scripts/server.mjs --self-test",
     "smoke": "node scripts/smoke-test.mjs"
   }
 }
